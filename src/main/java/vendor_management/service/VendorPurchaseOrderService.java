@@ -10,6 +10,7 @@ import vendor_management.entity.PurchaseOrder;
 import vendor_management.entity.PurchaseOrderItem;
 import vendor_management.repository.InvoiceRepository;
 import vendor_management.repository.PurchaseOrderRepository;
+import vendor_management.security.SecurityService;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -24,7 +25,12 @@ public class VendorPurchaseOrderService {
     @Autowired
     private InvoiceRepository invoiceRepository;
 
+    @Autowired
+    private SecurityService securityService;
+
     public List<VendorPurchaseOrderResponse> getMyPurchaseOrders(Long vendorId) {
+        // Enforce backend vendor ownership authorization
+        securityService.validateVendorAccess(vendorId);
 
         List<PurchaseOrder> purchaseOrders =
                 purchaseOrderRepository
@@ -47,10 +53,12 @@ public class VendorPurchaseOrderService {
             response.setVendorName(
                     purchaseOrder.getVendor().getVendorName());
 
-            response.setEmployeeName(
-                    purchaseOrder.getEmployee().getFirstName()
-                            + " "
-                            + purchaseOrder.getEmployee().getLastName());
+            if (purchaseOrder.getEmployee() != null) {
+                response.setEmployeeName(
+                        purchaseOrder.getEmployee().getFirstName()
+                                + " "
+                                + purchaseOrder.getEmployee().getLastName());
+            }
 
             response.setOrderDate(
                     purchaseOrder.getOrderDate());
@@ -101,6 +109,9 @@ public class VendorPurchaseOrderService {
                         .orElseThrow(() ->
                                 new RuntimeException("Purchase Order Not Found"));
 
+        // Enforce backend vendor ownership authorization
+        securityService.validateVendorAccess(purchaseOrder.getVendor() != null ? purchaseOrder.getVendor().getId() : null);
+
         VendorPurchaseOrderViewResponse dto =
                 new VendorPurchaseOrderViewResponse();
 
@@ -113,10 +124,12 @@ public class VendorPurchaseOrderService {
         dto.setVendorName(
                 purchaseOrder.getVendor().getVendorName());
 
-        dto.setEmployeeName(
-                purchaseOrder.getEmployee().getFirstName()
-                        + " "
-                        + purchaseOrder.getEmployee().getLastName());
+        if (purchaseOrder.getEmployee() != null) {
+            dto.setEmployeeName(
+                    purchaseOrder.getEmployee().getFirstName()
+                            + " "
+                            + purchaseOrder.getEmployee().getLastName());
+        }
 
         dto.setOrderDate(
                 purchaseOrder.getOrderDate());
@@ -166,24 +179,26 @@ public class VendorPurchaseOrderService {
         List<PurchaseOrderItemResponse> items =
                 new ArrayList<>();
 
-        for (PurchaseOrderItem item : purchaseOrder.getItems()) {
+        if (purchaseOrder.getItems() != null) {
+            for (PurchaseOrderItem item : purchaseOrder.getItems()) {
 
-            PurchaseOrderItemResponse response =
-                    new PurchaseOrderItemResponse();
+                PurchaseOrderItemResponse response =
+                        new PurchaseOrderItemResponse();
 
-            response.setItemName(
-                    item.getItemName());
+                response.setItemName(
+                        item.getItemName());
 
-            response.setQuantity(
-                    item.getQuantity());
+                response.setQuantity(
+                        item.getQuantity());
 
-            response.setUnitPrice(
-                    item.getUnitPrice());
+                response.setUnitPrice(
+                        item.getUnitPrice());
 
-            response.setTotalPrice(
-                    item.getTotal());
+                response.setTotalPrice(
+                        item.getTotal());
 
-            items.add(response);
+                items.add(response);
+            }
         }
 
         dto.setItems(items);

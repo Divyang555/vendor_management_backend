@@ -13,7 +13,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/admin/employees")
-@CrossOrigin(origins = "http://localhost:5173", allowedHeaders = "*")
 public class EmployeeController {
 
     @Autowired
@@ -36,25 +35,23 @@ public class EmployeeController {
 
     // 1. GET SINGLE EMPLOYEE BY ID METHOD
     @GetMapping("/{id}")
-    public Employee getEmployeeById(@PathVariable(name = "id") Long id) { // 🚀 FIXED: explicit name map add kiya
+    public Employee getEmployeeById(@PathVariable(name = "id") Long id) {
         return employeeService.getEmployeeById(id);
     }
 
     // 2. PUT UPDATE EMPLOYEE METHOD
     @PutMapping("/{id}")
     public Employee updateEmployee(
-            @PathVariable(name = "id") Long id, // 🚀 FIXED: explicit name map add kiya
+            @PathVariable(name = "id") Long id,
             @RequestBody EmployeeRequest request) {
         return employeeService.updateEmployee(id, request);
     }
 
     // 3. DELETE EMPLOYEE METHOD
     @DeleteMapping("/{id}")
-    public String deleteEmployee(@PathVariable(name = "id") Long id) { // 🚀 FIXED: explicit name map add kiya
+    public String deleteEmployee(@PathVariable(name = "id") Long id) {
         return employeeService.deleteEmployee(id);
     }
-
-
 
     @GetMapping("/employee/{employeeId}")
     public List<PurchaseOrder>

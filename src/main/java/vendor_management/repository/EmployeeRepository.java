@@ -5,12 +5,16 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import vendor_management.entity.Employee;
+import vendor_management.entity.User;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface EmployeeRepository
         extends JpaRepository<Employee, Long> {
+
+    Optional<Employee> findByUser(User user);
 
     List<Employee> findByActiveTrue();
     @Query("""

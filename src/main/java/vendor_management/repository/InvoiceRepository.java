@@ -33,6 +33,8 @@ public interface InvoiceRepository
     boolean existsByPurchaseOrderId(
             Long purchaseOrderId);
 
+    Optional<Invoice> findByIdAndActiveTrue(Long id);
+
 
 
 }

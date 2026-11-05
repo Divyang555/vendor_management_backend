@@ -1,5 +1,7 @@
 package vendor_management.dto;
 
+import java.time.LocalDate;
+
 public class VendorInvoiceResponse {
 
     private Long id;
@@ -15,6 +17,14 @@ public class VendorInvoiceResponse {
     private String status;
 
     private String pdfUrl;
+
+    private String employeeName;
+
+    private LocalDate invoiceDate;
+
+    private LocalDate dueDate;
+
+    private String paymentStatus;
 
     public Long getId() {
         return id;
@@ -70,5 +80,37 @@ public class VendorInvoiceResponse {
 
     public void setPdfUrl(String pdfUrl) {
         this.pdfUrl = pdfUrl;
+    }
+
+    public String getEmployeeName() {
+        return employeeName;
+    }
+
+    public void setEmployeeName(String employeeName) {
+        this.employeeName = employeeName;
+    }
+
+    public LocalDate getInvoiceDate() {
+        return invoiceDate;
+    }
+
+    public void setInvoiceDate(LocalDate invoiceDate) {
+        this.invoiceDate = invoiceDate;
+    }
+
+    public LocalDate getDueDate() {
+        return dueDate;
+    }
+
+    public void setDueDate(LocalDate dueDate) {
+        this.dueDate = dueDate;
+    }
+
+    public String getPaymentStatus() {
+        return paymentStatus;
+    }
+
+    public void setPaymentStatus(String paymentStatus) {
+        this.paymentStatus = paymentStatus;
     }
 }

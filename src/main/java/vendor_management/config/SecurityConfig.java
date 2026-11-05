@@ -1,5 +1,6 @@
 package vendor_management.config;
 
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -7,6 +8,8 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.web.cors.CorsConfigurationSource;
+
 import vendor_management.security.JwtFilter;
 
 @Configuration
@@ -15,26 +18,34 @@ public class SecurityConfig {
     @Autowired
     private JwtFilter jwtFilter;
 
+    @Autowired
+    private CorsConfigurationSource corsConfigurationSource;
+
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(
+            HttpSecurity http) throws Exception {
+
         http
-                .cors(cors -> {})
+                .cors(cors -> cors.configurationSource(corsConfigurationSource))
                 .csrf(csrf -> csrf.disable())
-                // Ensures session context is completely stateless for custom API token mapping
-                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .exceptionHandling(ex -> ex
+                        .authenticationEntryPoint((request, response, authException) ->
+                                response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Unauthorized")
+                        )
+                        .accessDeniedHandler((request, response, accessDeniedException) ->
+                                response.sendError(HttpServletResponse.SC_FORBIDDEN, "Forbidden")
+                        )
+                )
+                .sessionManagement(session ->
+                        session.sessionCreationPolicy(
+                                SessionCreationPolicy.STATELESS
+                        )
+                )
                 .authorizeHttpRequests(auth -> auth
-                        // 1. Authentication endpoints complete bypass
-                        .requestMatchers("/auth/**").permitAll()
+                        // Public endpoints
+                        .requestMatchers("/auth/**", "/error").permitAll()
 
-                        // 🚀 2. EMPLOYEES MODULE: Explicitly allow dynamic listings publicly to unblock dropdowns
-                        .requestMatchers(
-                                "/admin/employees",
-                                "/admin/employees/",
-                                "/admin/employees/**",
-                                "/admin/employees/active"
-                        ).permitAll()
-
-                        // 🚀 3. PURCHASE ORDERS MODULE: Bypassing variations for dynamic frontend cross-origin lookups
+                        // Secured Purchase Orders endpoints (Admin only)
                         .requestMatchers(
                                 "/purchase-orders",
                                 "/purchase-orders/",
@@ -42,38 +53,21 @@ public class SecurityConfig {
                                 "/admin/purchase-orders",
                                 "/admin/purchase-orders/",
                                 "/admin/purchase-orders/**"
-                        ).permitAll()
+                        ).hasRole("ADMIN")
 
+                        // Secured Vendor-specific endpoints
+                        .requestMatchers("/vendor/**").hasRole("VENDOR")
 
-
-                        .requestMatchers("/admin/dashboard/**")
-                        .hasRole("ADMIN")
-
-                        .requestMatchers(
-                                "/admin/invoices",
-                                "/admin/invoices/",
-                                "/admin/invoices/**"
-                        ).permitAll()
-
-                        // 🚀 4. DELIVERIES MODULE LISTINGS & DROPDOWNS: Complete open bypass using wildcards BEFORE strict checks
-                        .requestMatchers(
-                                "/admin/deliveries",
-                                "/admin/deliveries/",
-                                "/admin/deliveries/**", // 👈 CRITICAL FIXED LINE: Unblocks flat list and subpaths globally
-                                "/admin/deliveries/available-employees",
-                                "/admin/deliveries/available-purchase-orders"
-                        ).permitAll()
-
-                        // 5. Secured Module Checkpoints (Strict Top-Down Order)
-                        .requestMatchers("/admin/vendors/**").authenticated()
-                        .requestMatchers("/user/**").hasAnyRole("USER", "ADMIN")
-
-                        // 6. Global Admin structural catch-all configuration
-                        .requestMatchers("/vendor/**")
-                        .hasRole("VENDOR")
+                        // Secured Admin endpoints (includes employees, invoices, deliveries, vendors, dashboard, reports, vendor-performance, payments)
                         .requestMatchers("/admin/**").hasRole("ADMIN")
 
-                        // 7. Remaining fallback requests
+                        // Secured User endpoints
+                        .requestMatchers("/user/**").hasAnyRole("USER", "ADMIN")
+
+                        // Secured Profile endpoints
+                        .requestMatchers("/profile/**").authenticated()
+
+                        // Fallback for all other endpoints
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(

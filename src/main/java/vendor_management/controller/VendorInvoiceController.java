@@ -11,6 +11,8 @@ import vendor_management.service.VendorInvoiceService;
 import org.springframework.core.io.Resource;
 import org.springframework.http.ResponseEntity;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/vendor/invoices")
 public class VendorInvoiceController {
@@ -33,7 +35,7 @@ public class VendorInvoiceController {
 
     @GetMapping("/download/{id}")
     public ResponseEntity<Resource> downloadInvoice(
-            @PathVariable("id") Long id){
+            @PathVariable("id") Long id) throws Exception {
 
         return service.downloadInvoice(id);
     }
@@ -47,6 +49,47 @@ public class VendorInvoiceController {
 
         return service.viewInvoice(
                 purchaseOrderId);
+    }
+
+    @PutMapping("/{invoiceId}")
+    public ResponseEntity<VendorInvoiceResponse> updateInvoice(
+
+            @PathVariable("invoiceId") Long invoiceId,
+
+            @ModelAttribute VendorInvoiceRequest request,
+
+            @RequestParam(value = "invoiceFile",
+                    required = false)
+            MultipartFile invoiceFile) {
+
+        return ResponseEntity.ok(
+                service.updateInvoice(
+                        invoiceId,
+                        request,
+                        invoiceFile));
+    }
+
+    @GetMapping("/edit/{purchaseOrderId}")
+    public ResponseEntity<VendorInvoiceViewResponse> getInvoiceForEdit(
+            @PathVariable("purchaseOrderId") Long purchaseOrderId) {
+
+        return ResponseEntity.ok(
+                service.viewInvoice(purchaseOrderId));
+    }
+
+    @GetMapping
+    public ResponseEntity<List<VendorInvoiceResponse>> getMyInvoices(
+            @RequestParam("vendorId") Long vendorId) {
+
+        return ResponseEntity.ok(
+                service.getMyInvoices(vendorId));
+    }
+
+    @GetMapping("/view-by-id/{invoiceId}")
+    public VendorInvoiceViewResponse viewInvoiceByInvoiceId(
+            @PathVariable("invoiceId") Long invoiceId) {
+
+        return service.viewInvoiceByInvoiceId(invoiceId);
     }
 
 }

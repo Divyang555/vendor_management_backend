@@ -63,4 +63,6 @@ ORDER BY p.id DESC
 
 
     List<PurchaseOrder> findByVendorIdAndStatus(Long vendorId, String approved);
+
+    List<PurchaseOrder> findByVendorId(Long vendorId);
 }

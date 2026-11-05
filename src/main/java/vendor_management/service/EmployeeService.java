@@ -31,15 +31,23 @@ public class EmployeeService {
 
         System.out.println("STEP 1");
 
+        if (userRepository.findByUsername(request.getUsername()).isPresent()) {
+
+            throw new RuntimeException("Username already exists");
+        }
+
         User user = new User();
 
-        user.setUsername(request.getEmail());
-        user.setPassword(passwordEncoder.encode("123456"));
+        user.setUsername(request.getUsername());
+
+        user.setPassword(
+                passwordEncoder.encode(request.getPassword()));
+
         user.setRole(Role.USER);
 
-        System.out.println("STEP 2");
-
         User savedUser = userRepository.save(user);
+
+        System.out.println("STEP 2");
 
         System.out.println("USER ID = " + savedUser.getId());
 
@@ -48,6 +56,7 @@ public class EmployeeService {
         employee.setUser(savedUser);
 
         employee.setEmployeeCode(
+
                 request.getEmployeeCode());
 
         employee.setFirstName(

@@ -13,8 +13,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/admin/vendors")
-// Agar aapka frontend localhost:5173 par chal raha hai toh CORS allow karna safe rahega
-@CrossOrigin(origins = "http://localhost:5173", allowedHeaders = "*", allowCredentials = "true")
 public class VendorController {
 
     @Autowired
@@ -25,13 +23,13 @@ public class VendorController {
         return vendorService.addVendor(request);
     }
 
-    // 1. FIXED: Added explicit variable name mapping "id"
+    // 1. Database ID ke base par fetch karne ke liye
     @GetMapping("/{id}")
     public ResponseEntity<Vendor> getVendorById(@PathVariable("id") Long id) {
         return ResponseEntity.ok(vendorService.getVendorById(id));
     }
 
-    // 2. FIXED: Added explicit variable name mapping "id"
+    // 2. Update Vendor
     @PutMapping("/{id}")
     public ResponseEntity<Vendor> updateVendor(
             @PathVariable("id") Long id,
@@ -39,20 +37,20 @@ public class VendorController {
         return ResponseEntity.ok(vendorService.updateVendor(id, request));
     }
 
-    // 3. FIXED: Added explicit variable name mapping "id"
+    // 3. Delete Vendor
     @DeleteMapping("/{id}")
     public ResponseEntity<String> deleteVendor(@PathVariable("id") Long id) {
         vendorService.deleteVendor(id);
         return ResponseEntity.ok("Vendor deleted successfully");
     }
 
-    // 4. FIXED: Added explicit variable name mapping "id"
+    // 4. Activate Vendor
     @PutMapping("/{id}/activate")
     public Vendor activateVendor(@PathVariable("id") Long id) {
         return vendorService.activateVendor(id);
     }
 
-    // 5. FIXED: Added explicit variable name mapping "id"
+    // 5. Deactivate Vendor
     @PutMapping("/{id}/deactivate")
     public Vendor deactivateVendor(@PathVariable("id") Long id) {
         return vendorService.deactivateVendor(id);

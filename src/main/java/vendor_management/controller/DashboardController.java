@@ -7,7 +7,6 @@ import vendor_management.service.DashboardService;
 
 @RestController
 @RequestMapping("/admin/dashboard")
-@CrossOrigin(origins = "*")
 public class DashboardController {
 
     @Autowired

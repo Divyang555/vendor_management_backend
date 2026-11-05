@@ -2,8 +2,11 @@ package vendor_management.service;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 import vendor_management.dto.InvoiceRequest;
 import vendor_management.dto.InvoiceResponse;
+import vendor_management.dto.VendorInvoiceRequest;
+import vendor_management.dto.VendorInvoiceResponse;
 import vendor_management.entity.Invoice;
 import vendor_management.entity.PurchaseOrder;
 import vendor_management.entity.Vendor;
@@ -11,6 +14,11 @@ import vendor_management.repository.InvoiceRepository;
 import vendor_management.repository.PurchaseOrderRepository;
 import vendor_management.repository.VendorRepository;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -382,4 +390,6 @@ public class InvoiceService {
                 nextNumber
         );
     }
+
+
 }

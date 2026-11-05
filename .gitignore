@@ -31,3 +31,9 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### File Storage / Uploads ###
+# Ignore newly uploaded runtime files under uploads/ so real user documents are not accidentally committed
+uploads/**
+!uploads/
+!uploads/invoices/

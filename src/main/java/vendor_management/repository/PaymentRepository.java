@@ -20,6 +20,9 @@ public interface PaymentRepository
     List<Payment> findByVendorId(
             Long vendorId);
 
+    Optional<Payment> findById(Long id);
+
+
     List<Payment> findByInvoiceId(
             Long invoiceId);
 

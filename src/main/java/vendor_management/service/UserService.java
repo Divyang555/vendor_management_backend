@@ -7,7 +7,11 @@ import org.springframework.stereotype.Service;
 import vendor_management.dto.RegisterRequest;
 import vendor_management.entity.Role;
 import vendor_management.entity.User;
+import vendor_management.entity.Vendor;
 import vendor_management.repository.UserRepository;
+import vendor_management.repository.VendorRepository;
+
+import java.time.LocalDate;
 
 @Service
 public class UserService {
@@ -16,10 +20,13 @@ public class UserService {
     private UserRepository userRepository;
 
     @Autowired
+    private VendorRepository vendorRepository;
+
+    @Autowired
     private PasswordEncoder passwordEncoder;
 
     public User register(RegisterRequest request) {
-        if(userRepository.findByUsername(
+        if (userRepository.findByUsername(
                 request.getUsername()).isPresent()) {
 
             throw new RuntimeException(
@@ -34,30 +41,34 @@ public class UserService {
                 passwordEncoder.encode(request.getPassword())
         );
 
-        user.setRole(
-                Role.valueOf(request.getRole().toUpperCase())
-        );
+        // Security Rule: Public self-registration creates VENDOR accounts only.
+        // Privileged roles (such as ADMIN or EMPLOYEE) are strictly ignored.
+        user.setRole(Role.VENDOR);
 
-        return userRepository.save(user);
+        user = userRepository.save(user);
+
+        // Initialize Vendor record for the newly registered vendor account
+        Vendor vendor = new Vendor();
+        vendor.setUser(user);
+        vendor.setVendorName(user.getUsername());
+        vendor.setActive(true);
+        vendor.setCreatedDate(LocalDate.now());
+        vendorRepository.save(vendor);
+
+        return user;
     }
 
-    public String login(String username,
-                        String password) {
+    public User login(String username, String password) {
 
-        User user = userRepository
-                .findByUsername(username)
+        User user = userRepository.findByUsername(username)
                 .orElseThrow(() ->
                         new RuntimeException("User Not Found"));
 
-        if (!passwordEncoder.matches(
-                password,
-                user.getPassword())) {
-
-            throw new RuntimeException(
-                    "Invalid Password");
+        if (!passwordEncoder.matches(password, user.getPassword())) {
+            throw new RuntimeException("Invalid Password");
         }
 
-        return user.getUsername();
+        return user;
     }
 
     public String getUserRole(String username) {

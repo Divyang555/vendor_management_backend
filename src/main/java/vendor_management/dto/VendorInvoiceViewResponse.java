@@ -29,6 +29,9 @@ public class VendorInvoiceViewResponse {
     private Double subTotal;
     private Double taxAmount;
     private Double grandTotal;
+    private String employeeName;
+    private String employeeCode;
+    private String paymentStatus;
 
     public Long getId() {
         return id;
@@ -172,5 +175,29 @@ public class VendorInvoiceViewResponse {
 
     public void setGrandTotal(Double grandTotal) {
         this.grandTotal = grandTotal;
+    }
+
+    public String getEmployeeName() {
+        return employeeName;
+    }
+
+    public void setEmployeeName(String employeeName) {
+        this.employeeName = employeeName;
+    }
+
+    public String getEmployeeCode() {
+        return employeeCode;
+    }
+
+    public void setEmployeeCode(String employeeCode) {
+        this.employeeCode = employeeCode;
+    }
+
+    public String getPaymentStatus() {
+        return paymentStatus;
+    }
+
+    public void setPaymentStatus(String paymentStatus) {
+        this.paymentStatus = paymentStatus;
     }
 }

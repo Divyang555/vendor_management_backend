@@ -6,15 +6,12 @@ import org.springframework.web.bind.annotation.*;
 import vendor_management.dto.PurchaseOrderDropdownResponse;
 import vendor_management.dto.PurchaseOrderRequest;
 import vendor_management.dto.PurchaseOrderResponse;
-import vendor_management.entity.PurchaseOrder;
 import vendor_management.service.PurchaseOrderService;
 
 import java.util.List;
 
 @RestController
 @RequestMapping("/purchase-orders")
-@CrossOrigin(origins = "*")
- // Agar frontend ports mismatch (CORS) block ho raha ho toh use karein
 public class PurchaseOrderController {
 
     @Autowired
@@ -27,7 +24,7 @@ public class PurchaseOrderController {
         return ResponseEntity.ok(response);
     }
 
-    // 2. FIXED: Changed return type from List<PurchaseOrder> to List<PurchaseOrderResponse>
+    // 2. Changed return type from List<PurchaseOrder> to List<PurchaseOrderResponse>
     @GetMapping
     public ResponseEntity<List<PurchaseOrderResponse>> getAllPurchaseOrders() {
         List<PurchaseOrderResponse> list = purchaseOrderService.getAllPurchaseOrders();
@@ -36,12 +33,12 @@ public class PurchaseOrderController {
 
     // 4. Delete Purchase Order
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> deletePurchaseOrder(@PathVariable("id") Long id) { // FIXED: ("id") explicitly add kiya
+    public ResponseEntity<?> deletePurchaseOrder(@PathVariable("id") Long id) {
         purchaseOrderService.deletePurchaseOrder(id);
         return ResponseEntity.ok().build();
     }
 
-    // 5. FIXED: Changed return type from PurchaseOrder to PurchaseOrderResponse
+    // 5. Changed return type from PurchaseOrder to PurchaseOrderResponse
     @PutMapping("/{id}/approve")
     public ResponseEntity<PurchaseOrderResponse> approvePurchaseOrder(
             @PathVariable("id") Long id) {
@@ -52,7 +49,7 @@ public class PurchaseOrderController {
         return ResponseEntity.ok(response);
     }
 
-    // 6. FIXED: Changed return type from PurchaseOrder to PurchaseOrderResponse
+    // 6. Changed return type from PurchaseOrder to PurchaseOrderResponse
     @PutMapping("/{id}/reject")
     public ResponseEntity<PurchaseOrderResponse> rejectPurchaseOrder(
             @PathVariable("id") Long id) {
@@ -65,7 +62,7 @@ public class PurchaseOrderController {
 
     @PutMapping("/{id}")
     public ResponseEntity<PurchaseOrderResponse> updatePurchaseOrder(
-            @PathVariable("id") Long id, // Fixed explicit naming
+            @PathVariable("id") Long id,
             @RequestBody PurchaseOrderRequest request) {
         PurchaseOrderResponse updatedPo = purchaseOrderService.updatePurchaseOrder(id, request);
         return ResponseEntity.ok(updatedPo);
@@ -79,11 +76,9 @@ public class PurchaseOrderController {
     }
 
     // 2. Alphanumeric PO Number ke base par fetch karne ke liye
-    // ✅ FIXED CODE (Aapko is tarah likhna hai):
     @GetMapping("/view/po/{poNumber}")
     public ResponseEntity<PurchaseOrderResponse> getPurchaseOrderByPoNumber(@PathVariable("poNumber") String poNumber) {
-        // Hamne explicitly ("poNumber") define kar diya hai
-        PurchaseOrderResponse response = purchaseOrderService   .getPurchaseOrderByPoNumber(poNumber);
+        PurchaseOrderResponse response = purchaseOrderService.getPurchaseOrderByPoNumber(poNumber);
         return ResponseEntity.ok(response);
     }
 
