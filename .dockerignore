@@ -1,0 +1,9 @@
+target/
+.git/
+.gitignore
+.idea/
+*.iml
+uploads/
+*.log
+system.properties
+Procfile
